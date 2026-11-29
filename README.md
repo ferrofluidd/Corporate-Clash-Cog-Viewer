@@ -8,20 +8,13 @@ Hi! This tool is mainly used for viewing Corporate Clash Cogs as well as making 
 * [Panda3D](https://www.panda3d.org/download/)
 * [Python](https://www.python.org/downloads/)
 
-# Changelogs (Last Updated: April 28, 2026)
-* Added Auto-file mounting, to skip the extracting process entirely. (you will be prompted upon launch whether or not you'd like to load from the phase files directly or through the resources folder.)
-* Added Environments Tabber (this tabber lets you load in a model that acts as the "environment". you can also load additional models to act as background props.)
-* Added Battle Effects Tabber (contains Enraged, Soaked, Stunned, Sued, Zapped, Insured, Chilled and Frozen.)
-* Added a Make Skelecog toggle (by that effect, removed standalone Skelecog actors from the list.)
-* Added a Make GIF button (pressing this will screenshot all of the frames of the current Cog animation that is playing and compiles it all into a gif.)
-* Take Screenshot now auto-trims the screenshot (you no longer need to use an external photo manipulation program to trim them or download external apps like ImageMagick.)
-* Added an FOV Slider
-* Added a Cog Rotation Slider
-* Added a Random Cog button (this button will randomly pick a Cog, randomly pick an animation, a head animation (if applicable) and screenshots it.)
-* Fixed Skelecogs and Zapped Skelecogs not moving when Make GIF is pressed.
-* probably introduced a ton of bugs too
-* (May 5th) Merged main toggle and suit toggle checkboxes into one container
-* (May 5th) Fixed an issue where Random Render Button and Make GIF button were clipping into the unique manager toggle container (e.g. Duck Shuffler, Chainsaw Consultant, etc.)
+# Changelogs (Last Updated: November 29, 2026)
+* High Roller's suit and Major Player's halloween costume now have a button called "Upload Suit Part Texture" which applies a user-selected texture to the inner-suit part
+* Upload Head Part Texture now accepts textures for Duck Shuffler's eyeball slots
+* Uploading textures now accounts for changes made to the texture file on subsequent uploads
+* Major Player's and Chainsaw Consultant's halloween costumes will now properly have a texture applied when using Upload Suit Texture
+* Subsequent head texture uploads will now properly be applied to Count Erfit's head
+* Fixed head texture swapping issues with Stenographer
   
 ## How to Download Updates
 * Simply download both the updated main.py and updated globals.py found in the src folder and replace the old main.py and old globals.py found in your Cog Viewer src folder.
