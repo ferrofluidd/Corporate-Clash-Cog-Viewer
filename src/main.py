@@ -8,7 +8,7 @@ from datetime import datetime
 import random
 import math
 from panda3d.core import (AntialiasAttrib, Loader, TextNode, Mat4,
-                          Filename, Texture, loadPrcFile, ClockObject,
+                          Filename, Texture, TexturePool, loadPrcFile, ClockObject,
                           ColorBlendAttrib, loadPrcFileData, TextureAttrib,
                           TextureStage, TransparencyAttrib, VirtualFileSystem,
                           Multifile, WindowProperties)
@@ -879,6 +879,10 @@ class ControlPanel(tk.Frame):
                                               variable=self.is_boogify_var,
                                               command=lambda: self.app.toggle_boogie(self.is_boogify_var.get()))
 
+        # Dave Costume Inside texture uploader
+        self.mpc_is_active = ttk.Button(suit_frame, text="Upload Suit Part Texture",
+                                        command=lambda: self.app.upload_suit_part_texture(True))
+
         # UNIQUE TOGGLES START
         self.unique_frame = ttk.Labelframe(frame, text="Unique Toggles")
         self.unique_frame.grid(row=6, column=0, columnspan=3, rowspan=3, sticky="nsew", padx=5, pady=0)
@@ -923,7 +927,9 @@ class ControlPanel(tk.Frame):
             ],
             "hr": [  # High Roller
                 {"type": "check", "label": "Prodigal Suit (Black)", "var": "hr_toggle_1",
-                 "command": self.app.high_roller_toggles}
+                 "command": self.app.high_roller_toggles},
+                {"type": "button", "label": "Upload Suit Part Texture",
+                 "command": self.app.upload_suit_part_texture},
             ],
             "dj": [  # Desk Jockey
                 {"type": "check", "label": "Brianbot", "var": "dj_toggle_1", "command": self.app.desk_jockey_toggles},
@@ -2945,6 +2951,7 @@ class CogViewer(ShowBase):
         if hasattr(self.control_panel, 'suit_costume_check'):
             self.control_panel.suit_costume_check.pack_forget()
             self.control_panel.suit_is_boogie.pack_forget()
+            self.control_panel.mpc_is_active.pack_forget()
 
         if suitToggle in ["y", "s", "u"]:
             # Show standard toggles
@@ -3370,6 +3377,19 @@ class CogViewer(ShowBase):
         self.store_suit_texture = suit_paths[i]
         self.store_hr_toggle_1 = (i == 1)
 
+    # For dave and hr's inside suit part
+    def upload_suit_part_texture(self, use_hw = False):
+        suit_part = "Suit"
+        body = self.hw_body_actor if use_hw else self.actor
+        suit_target = [
+            body.find('**/highroller_body'),
+            body.find('**/necktie-s'),
+            body.find('**/necktie-w'),
+            body.find('**/bowtie'),
+        ]
+
+        self.upload_texture(suit_part, suit_target)
+
     def update_rainmaker(self):
         offsets = {
             "Inversion": 0.0,
@@ -3659,6 +3679,7 @@ class CogViewer(ShowBase):
 
             if cog_id == "majorplayer" and hasattr(self, 'control_panel'):
                 self.control_panel.suit_is_boogie.pack(anchor="w", padx=5, pady=2)
+                self.control_panel.mpc_is_active.pack(anchor="w", padx=5, pady=2)
 
             vfs = VirtualFileSystem.getGlobalPtr()
             panda_hw_path = Filename.fromOsSpecific(hw_head_model_path) if hw_head_model_path else Filename("")
@@ -3803,6 +3824,20 @@ class CogViewer(ShowBase):
                                 if stage.getName() == "rainmaker":
                                     new_state = state1.setAttrib(tex_attr1.addOnStage(stage, rainHW))
                                     geomNode.setGeomState(1, new_state)
+
+                    elif "ttcc_ene_stenographer" in cog_name:
+                        stenoHW = loader.loadTexture(cog_data.get("headTex_HW"))
+                        geomNodePath = self.head.find("**/+GeomNode")
+                        geomNode = geomNodePath.node()
+                        geomState = geomNode.getGeomState(0)
+                        tex_attr = geomState.getAttrib(TextureAttrib)
+
+                        if tex_attr:
+                            for stage in tex_attr.getOnStages():
+                                if stage.getName() == "ttcc_ene_stenographer.png.001":
+                                    new_state = geomState.setAttrib(tex_attr.addOnStage(stage, stenoHW))
+                                    geomNode.setGeomState(0, new_state)
+
                     else:
                         self.head.setTexture(hw_head_tex, 1)
 
@@ -3843,6 +3878,7 @@ class CogViewer(ShowBase):
             if cog_id == "majorplayer" and hasattr(self, 'control_panel'):
                 self.control_panel.suit_is_boogie.pack_forget()
                 self.control_panel.is_boogify_var.set(False)
+                self.control_panel.mpc_is_active.pack_forget()
 
             vfs = VirtualFileSystem.getGlobalPtr()
             panda_hw_path = Filename.fromOsSpecific(hw_head_model_path) if hw_head_model_path else Filename("")
@@ -3877,8 +3913,24 @@ class CogViewer(ShowBase):
                         if stage.getName() == "rainmaker":
                             new_state = state1.setAttrib(tex_attr1.addOnStage(stage, rainHW))
                             geomNode.setGeomState(1, new_state)
+
+            elif "ttcc_ene_stenographer" in cog_name:
+                stenoHW = loader.loadTexture(cog_data.get("headTex1"))
+                geomNodePath = self.head.find("**/+GeomNode")
+                geomNode = geomNodePath.node()
+                geomState = geomNode.getGeomState(0)
+                tex_attr = geomState.getAttrib(TextureAttrib)
+
+                if tex_attr:
+                    for stage in tex_attr.getOnStages():
+                        if stage.getName() == "ttcc_ene_stenographer.png.001":
+                            new_state = geomState.setAttrib(tex_attr.addOnStage(stage, stenoHW))
+                            geomNode.setGeomState(0, new_state)
+
             else:
                 self.head.clearTexture()
+
+
 
             if "ttcc_ene_duckshuffler" in cog_name:
                 for part in ['slotL', 'slotMid', 'slotR']:
@@ -4342,6 +4394,7 @@ class CogViewer(ShowBase):
         if hasattr(self.control_panel, 'suit_costume_check'):
             self.control_panel.suit_costume_check.pack_forget()
             self.control_panel.suit_is_boogie.pack_forget()
+            self.control_panel.mpc_is_active.pack_forget()
 
     def toggle_virtualize(self):
         self.store_virtualize = True
@@ -4480,9 +4533,11 @@ class CogViewer(ShowBase):
 
         try:
             panda_path = Filename.fromOsSpecific(file_path)
+            print(file_path)
+            print(panda_path)
             panda_path.makeTrueCase()
 
-            new_tex = loader.loadTexture(panda_path)
+            new_tex = TexturePool.loadTexture(panda_path)
             if not new_tex:
                 print("Error: Failed to load texture.")
                 return
@@ -4500,92 +4555,39 @@ class CogViewer(ShowBase):
             elif part == "Head":
                 self.store_head_texture = panda_path
 
+            # cache fix
+            TexturePool.releaseTexture(new_tex)
+
         except Exception as e:
             print(f"Failed to apply texture: {e}")
 
-    def upload_suit_texture(self):
-        suit_part = "Suit"
-        if self.cog_data["cog"] in ["VP", "CFO", "CLO", "CEO"]:
-            suit_target = [
-                self.actor.find('**/Object')
-            ]
-        elif self.suit_type not in ["as", "bs", "cs"]:
-            suit_target = [
-                self.actor.find('**/body'),
-                self.actor.find('**/necktie-s'),
-                self.actor.find('**/necktie-w'),
-                self.actor.find('**/bowtie'),
-                self.actor.find('**/hands')
-            ]
-        else:
-            suit_target = [
-                self.actor.find('**/body'),
-                self.actor.find('**/necktie-s'),
-                self.actor.find('**/necktie-w'),
-                self.actor.find('**/bowtie')
-            ]
-        self.upload_texture(suit_part, suit_target)
+    # For Cogs with the weird texture-baking issue
+    def upload_texture_unique(self, type, descr=""):
+        root = tk.Tk()
+        root.withdraw()
+        file_path = filedialog.askopenfilename(
+            title=f"Select {descr} Texture",
+            filetypes=[("Image Files", "*.png *.jpg *.jpeg *.bmp *.tga"), ("All Files", "*.*")]
+        )
 
-    def upload_head_texture(self):
-        cog_data = globals.COG_DATA.get(self.current_cog, None)
-        cog_name = cog_data["name"]
-        if "ttcc_ene_rainmaker" in cog_name:
-            root = tk.Tk()
-            root.withdraw()
-            file_path = filedialog.askopenfilename(
-                title="Select Head Texture",
-                filetypes=[("Image Files", "*.png *.jpg *.jpeg *.bmp *.tga"), ("All Files", "*.*")]
-            )
-
-            if not file_path:
-                print("Upload canceld")
-                return
-            try:
-                panda_path = Filename.fromOsSpecific(file_path)
-                panda_path.makeTrueCase()
-                new_tex = loader.loadTexture(panda_path)
-
-                if not new_tex:
-                    print("faile to load teture")
-                    return
-                if self.head:
-                    geomNode = self.head.find('**/head').node()
-                    state1 = geomNode.getGeomState(1)
-                    tex_attr1 = state1.getAttrib(TextureAttrib)
-
-                    if tex_attr1:
-                        for stage in tex_attr1.getOnStages():
-                            if stage.getName() == "rainmaker":
-                                new_state = state1.setAttrib(tex_attr1.addOnStage(stage, new_tex))
-                                geomNode.setGeomState(1, new_state)
-            except Exception as e:
-                print("what")
+        if not file_path:
+            print("Upload canceled.")
             return
 
-        elif "ttcc_ene_counterfit" in cog_name:
-            root = tk.Tk()
-            root.withdraw()
-            file_path = filedialog.askopenfilename(
-                title="Select Head Texture",
-                filetypes=[("Image Files", "*.png *.jpg *.jpeg *.bmp *.tga"), ("All Files", "*.*")]
-            )
+        try:
+            panda_path = Filename.fromOsSpecific(file_path)
+            panda_path.makeTrueCase()
+            new_tex = TexturePool.loadTexture(panda_path)
 
-            if not file_path:
-                print("Upload canceld")
+            if not new_tex:
+                print(f"Failed to load {descr} texture.")
                 return
-            try:
-                panda_path = Filename.fromOsSpecific(file_path)
-                panda_path.makeTrueCase()
-                new_tex = loader.loadTexture(panda_path)
 
-                if not new_tex:
-                    print("faile to load teture")
-                    return
-
+            # =========================================================================================== #
+            # Count Erfit Head Upload
+            if type == "erfit":
                 if self.head:
-                    gn_path = self.head.find("**/+GeomNode")
-
-                    if not gn_path.isEmpty():
+                    for gn_path in self.head.findAllMatches("**/+GeomNode"):
                         geomNode = gn_path.node()
 
                         for i in range(geomNode.getNumGeoms()):
@@ -4595,13 +4597,107 @@ class CogViewer(ShowBase):
                             if tex_attr:
                                 for stage in tex_attr.getOnStages():
                                     current_tex = tex_attr.getOnTexture(stage)
-                                    if current_tex and "ttcc_ene_counterfit" in current_tex.getFilename().getBasename():
+                                    if current_tex or "ttcc_ene_counterfit" in current_tex.getFilename().getBasename():
                                         new_state = state.setAttrib(tex_attr.addOnStage(stage, new_tex))
                                         geomNode.setGeomState(i, new_state)
 
-            except Exception as e:
-                print("what")
+            # Rainmaker Head Upload
+            elif type == "rm":
+                if self.head:
+                    geomNode = self.head.find('**/head').node()
+
+                    state1 = geomNode.getGeomState(1)
+                    tex_attr1 = state1.getAttrib(TextureAttrib)
+
+                    if tex_attr1:
+                        for stage in tex_attr1.getOnStages():
+                            if stage.getName() == "rainmaker":
+                                new_state = state1.setAttrib(tex_attr1.addOnStage(stage, new_tex))
+                                geomNode.setGeomState(1, new_state)
+
+            # Rainmaker Hair Uplaod
+            elif type == "rm_hair":
+                if self.head:
+                    geomNode = self.head.find("**/head").node()
+
+                    state0 = geomNode.getGeomState(0)
+                    tex_attr0 = state0.getAttrib(TextureAttrib)
+
+                    if tex_attr0:
+                        for stage in tex_attr0.getOnStages():
+                            if stage.getName() == "ttcc_ene_rainmaker_hair":
+                                new_state = state0.setAttrib(tex_attr0.addOnStage(stage, new_tex))
+                                geomNode.setGeomState(0, new_state)
+
+            # Stenographer Head Upload
+            elif type == "steno":
+                if self.head:
+                    geomNodePath = self.head.find("**/+GeomNode")
+                    geomNode = geomNodePath.node()
+                    geomState = geomNode.getGeomState(0)
+                    tex_attr = geomState.getAttrib(TextureAttrib)
+
+                    if tex_attr:
+                        for stage in tex_attr.getOnStages():
+                            if stage.getName() == "ttcc_ene_stenographer.png.001":
+                                new_state = geomState.setAttrib(tex_attr.addOnStage(stage, new_tex))
+                                geomNode.setGeomState(0, new_state)
+
+            # =========================================================================================== #
+
+            print(f"Applied {descr} Texture: {file_path}")
+            TexturePool.releaseTexture(new_tex)
+
+        except Exception as e:
+            print(f"Error applying {descr} Texture: {e}")
+
+        return
+
+    def upload_suit_texture(self):
+        suit_part = "Suit"
+        # for boss cogs
+        if self.cog_data["cog"] in ["VP", "CFO", "CLO", "CEO"]:
+            suit_target = [
+                self.actor.find('**/Object')
+            ]
+        # for Chainsaw & Dave costumes
+        elif hasattr(self, 'hw_body_actor') and self.hw_body_actor:
+            suit_target = [
+                self.hw_body_actor.find('**/body'),
+                self.hw_body_actor.find('**/hands')
+            ]
+        else:
+            suit_target = [
+                self.actor.find('**/body'),
+                self.actor.find('**/hands')
+            ]
+
+            # add nodes for everyone but erfit (he hates tie nodes)
+            if self.suit_type != "erfit":
+                suit_target += [
+                    self.actor.find('**/necktie-s'),
+                    self.actor.find('**/necktie-w'),
+                    self.actor.find('**/bowtie'),
+                ]
+
+        self.upload_texture(suit_part, suit_target)
+
+    def upload_head_texture(self):
+        cog_data = globals.COG_DATA.get(self.current_cog, None)
+        cog_name = cog_data["name"]
+
+        if "ttcc_ene_rainmaker" in cog_name:
+            self.upload_texture_unique("rm", "Head")
             return
+
+        elif "ttcc_ene_stenographer" in cog_name:
+            self.upload_texture_unique("steno", "Head")
+            return
+
+        elif "ttcc_ene_counterfit" in cog_name:
+            self.upload_texture_unique("erfit", "Head")
+            return
+
         elif "ttcc_ene_firestarter" in cog_name:
             head_part = "Head"
             head_target = [
@@ -4617,52 +4713,26 @@ class CogViewer(ShowBase):
     def upload_additional_head_texture(self):
         cog_data = globals.COG_DATA.get(self.current_cog, None)
         cog_name = cog_data["name"]
+
+        if "ttcc_ene_duckshuffler" in cog_name:
+            target = [
+                self.head.find("**/slotMid"),
+                self.head.find("**/slotL"),
+                self.head.find("**/slotR")
+            ]
+            self.upload_texture("Slots", target)
+
         if "ttcc_ene_rainmaker" in cog_name:
-            root = tk.Tk()
-            root.withdraw()
-            file_path = filedialog.askopenfilename(
-                title="Select Hair Texture",
-                filetypes=[("Image Files", "*.png *.jpg *.jpeg *.bmp *.tga"), ("All Files", "*.*")]
-            )
+            self.upload_texture_unique("rm_hair", "Hair")
 
-            if not file_path:
-                print("Upload canceled.")
-                return
-
-            try:
-                panda_path = Filename.fromOsSpecific(file_path)
-                panda_path.makeTrueCase()
-                new_tex = loader.loadTexture(panda_path)
-
-                if not new_tex:
-                    print("Failed to load texture.")
-                    return
-
-                if self.head:
-                    geomNode = self.head.find("**/head").node()
-
-                    state0 = geomNode.getGeomState(0)
-                    tex_attr0 = state0.getAttrib(TextureAttrib)
-
-                    if tex_attr0:
-                        for stage in tex_attr0.getOnStages():
-                            if stage.getName() == "ttcc_ene_rainmaker_hair":
-                                new_state = state0.setAttrib(tex_attr0.addOnStage(stage, new_tex))
-                                geomNode.setGeomState(0, new_state)
-                                print(f"Applied Rainmaker Hair Texture: {file_path}")
-
-            except Exception as e:
-                print(f"Error applying Rainmaker hair: {e}")
-
-            return
-        target = []
         if "ttcc_ene_firestarter" in cog_name:
+            target = []
             if self.head:
                 fire = self.head.find('**/fire_seq')
                 if not fire.isEmpty():
                     target.append(fire)
 
-        self.upload_texture("Additional Head", target)
+            self.upload_texture("Fire", target)
 
     # Used for Suit Library
     def apply_suit_texture(self, texture_path):
