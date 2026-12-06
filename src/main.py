@@ -287,7 +287,7 @@ class ControlPanel(tk.Frame):
         self.prop1_loop_var = tk.BooleanVar(value=True)
         self.prop2_loop_var = tk.BooleanVar(value=True)
 
-        self.master.title("Corporate Clash Cog Viewer Controls [v2026.11.29]")
+        self.master.title("Corporate Clash Cog Viewer Controls [v2026.12.06]")
         self.master.geometry("700x900")
 
         top_level_notebook = ttk.Notebook(self)
@@ -1837,7 +1837,7 @@ class CogViewer(ShowBase):
         self.clock = ClockObject.getGlobalClock()
 
         props = WindowProperties()
-        props.setTitle('Corporate Clash Cog Viewer [v2026.11.29]')
+        props.setTitle('Corporate Clash Cog Viewer [v2026.12.06]')
         props.setIconFilename("../resources/ICONS/gearIcon.ico")
         self.win.requestProperties(props)
 
