@@ -4544,6 +4544,7 @@ class CogViewer(ShowBase):
 
             for node in target:
                 node.setTexture(new_tex, 1)
+                # print(f"Applied to:  {node}") # debugging
 
             print(f"Applied new suit texture: {file_path}")
 
@@ -4660,6 +4661,15 @@ class CogViewer(ShowBase):
             suit_target = [
                 self.actor.find('**/Object')
             ]
+        # Skelecogs
+        elif hasattr(self, 'store_is_skelecog') and self.store_is_skelecog:
+            suit_target = [
+                self.skelecog.find('**/body'),
+                self.skelecog.find('**/necktie-s'),
+                self.skelecog.find('**/necktie-w'),
+                self.skelecog.find('**/bowtie'),
+                self.skelecog_skull
+            ]
         # for Chainsaw & Dave costumes
         elif hasattr(self, 'hw_body_actor') and self.hw_body_actor:
             suit_target = [
@@ -4667,10 +4677,7 @@ class CogViewer(ShowBase):
                 self.hw_body_actor.find('**/hands')
             ]
         else:
-            suit_target = [
-                self.actor.find('**/body'),
-                self.actor.find('**/hands')
-            ]
+            suit_target = [self.actor.find('**/body')]
 
             # add nodes for everyone but erfit (he hates tie nodes)
             if self.suit_type != "erfit":
@@ -4680,13 +4687,27 @@ class CogViewer(ShowBase):
                     self.actor.find('**/bowtie'),
                 ]
 
+            # add texture to hands if theyre not a skelecog
+            if self.suit_type not in ["as", "bs", "cs"]:
+                suit_target += [self.actor.find('**/hands')]
+
         self.upload_texture(suit_part, suit_target)
 
     def upload_head_texture(self):
         cog_data = globals.COG_DATA.get(self.current_cog, None)
         cog_name = cog_data["name"]
+        head_part = "Head"
+        # Skelecogs
+        if hasattr(self, 'store_is_skelecog') and self.store_is_skelecog:
+            head_target = [
+                self.skelecog.find('**/body'),
+                self.skelecog.find('**/necktie-s'),
+                self.skelecog.find('**/necktie-w'),
+                self.skelecog.find('**/bowtie'),
+                self.skelecog_skull
+            ]
 
-        if "ttcc_ene_rainmaker" in cog_name:
+        elif "ttcc_ene_rainmaker" in cog_name:
             self.upload_texture_unique("rm", "Head")
             return
 
@@ -4699,15 +4720,11 @@ class CogViewer(ShowBase):
             return
 
         elif "ttcc_ene_firestarter" in cog_name:
-            head_part = "Head"
-            head_target = [
-                self.head.find('**/Fire_Starter.001')
-            ]
+            head_target = [self.head.find('**/Fire_Starter.001')]
+
         else:
-            head_part = "Head"
-            head_target = [
-                self.head
-            ]
+            head_target = [self.head]
+
         self.upload_texture(head_part, head_target)
 
     def upload_additional_head_texture(self):
