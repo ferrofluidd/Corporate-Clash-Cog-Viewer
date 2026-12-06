@@ -12,6 +12,7 @@ Hi! This tool is mainly used for viewing Corporate Clash Cogs as well as making 
 * High Roller's suit and Major Player's halloween costume now have a button called "Upload Suit Part Texture" which applies a user-selected texture to the inner-suit part
 * Upload Head Part Texture now accepts textures for Duck Shuffler's eyeball slots
 * Uploading textures now accounts for changes made to the texture file on subsequent uploads
+* Upload suit texture now applies to the Cog's hands as well
 * Major Player's and Chainsaw Consultant's halloween costumes will now properly have a texture applied when using Upload Suit Texture
 * Subsequent head texture uploads will now properly be applied to Count Erfit's head
 * Fixed head texture swapping issues with Stenographer
