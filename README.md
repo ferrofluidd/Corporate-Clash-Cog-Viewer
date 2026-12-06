@@ -15,7 +15,8 @@ Hi! This tool is mainly used for viewing Corporate Clash Cogs as well as making 
 * Major Player's and Chainsaw Consultant's halloween costumes will now properly have a texture applied when using Upload Suit Texture
 * Subsequent head texture uploads will now properly be applied to Count Erfit's head
 * Fixed head texture swapping issues with Stenographer
-  
+* (Dec 6) Head/body texture uploads now work with toggle Skelecog
+
 ## How to Download Updates
 * Simply download both the updated main.py and updated globals.py found in the src folder and replace the old main.py and old globals.py found in your Cog Viewer src folder.
 
